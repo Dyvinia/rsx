@@ -50,22 +50,46 @@ static void HandleFileLoad(std::vector<std::string> filePaths)
         }
     }
 
-    g_assetData.ProcessAssetsPostLoad();
+    //g_assetData.ProcessAssetsPostLoad();
 }
 
-void HandleLoadFromCommandLine(const CCommandLine* const cli)
+void HandleLoadFromCommandLine(const CCommandLine* const cli, bool* quit)
 {
+	if (cli->GetArgC() < 2)
+        return;
+
     std::vector<std::string> filePaths;
-    for (int i = 1; i < cli->GetArgC(); ++i) // we skip 0 since its selfpath
+    std::filesystem::path path = std::filesystem::path(cli->GetParamValue(1));
+    if (std::filesystem::exists(path) && std::filesystem::is_regular_file(path))
     {
-        std::filesystem::path path = std::filesystem::path(cli->GetParamValue(i));
-        if (std::filesystem::exists(path) && std::filesystem::is_regular_file(path))
+        filePaths.emplace_back(path.string());
+    }
+
+	HandleFileLoad(std::move(filePaths));
+
+    std::deque<CAsset*> selectedAssets;
+    for (int i = 2; i < cli->GetArgC(); ++i)
+    {
+
+        for (auto& it : g_assetData.v_assets)
         {
-            filePaths.emplace_back(path.string());
+            const std::string& assetName = it.m_asset->GetAssetName();
+
+            std::string str(cli->GetParamValue(i));
+
+            if (str == assetName)
+                selectedAssets.push_back(it.m_asset);
         }
     }
 
-    CThread(HandleFileLoad, std::move(filePaths)).detach();
+    if (!selectedAssets.empty())
+    {
+        std::deque<CAsset*> cpyAssets;
+        cpyAssets.insert(cpyAssets.end(), selectedAssets.begin(), selectedAssets.end());
+        HandlePakAssetExportList(std::move(cpyAssets), g_ExportSettings.exportAssetDeps);
+    }
+
+    *quit = true;
 }
 
 void HandleOpenFileDialog(const HWND windowHandle)

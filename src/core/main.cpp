@@ -89,69 +89,7 @@ static void HandleAssetRegistration(const CCommandLine* const cli)
     // bluepoint
     extern void InitBluepointWrappedFileAssetType();
 
-
-    // call func
-    // model
-    InitModelAssetType();
-    InitAnimRigAssetType();
-    InitAnimSeqAssetType();
-    InitAnimSeqDataAssetType();
-    InitAnimRecordingAssetType();
-
-    InitSourceModelAssetType();
-    InitSourceSequenceAssetType();
-
-    // texture/material
-    InitMaterialAssetType();
-    InitMaterialSnapshotAssetType();
-    // mt4a
-    InitTextureAssetType();
-    InitTextureAnimationAssetType();
-    InitTextureListAssetType();
-    InitUIImageAtlasAssetType();
-    InitUIImageAssetType();
-    InitUIFontAtlasAssetType();
-
-    // particle (texture)
-    InitEffectAssetType();
-    InitParticleScriptAssetType();
-
-    // dx/shader
-    InitShaderAssetType();
-    InitShaderSetAssetType();
-
-    // ui
-    InitUIAssetType();
-    // hsys
-    InitLcdScreenEffectAssetType();
-    InitRTKAssetType();
-
-    // pak
-    InitPatchMasterAssetType();
-    // vers
-
-    // descriptors (stats, specs, etc)
-    InitDatatableAssetType();
-    InitSettingsAssetType();
-    InitSettingsLayoutAssetType();
-    InitRSONAssetType();
-    InitSubtitlesAsset();
-    InitLoclAssetType();
-
-    // vpk
-    InitWrapAssetType();
     InitWeaponDefinitionAssetType();
-    InitImpactAssetType();
-
-    // map
-    InitMapAssetType();
-    // llyr
-
-    // audio
-    InitAudioSourceAssetType();
-
-    // bluepoint
-    InitBluepointWrappedFileAssetType();
 }
 
 int main(int argc, char* argv[])
@@ -222,10 +160,9 @@ int main(int argc, char* argv[])
     ImGui_ImplWin32_Init(windowHandle);
     ImGui_ImplDX11_Init(g_dxHandler->GetDevice(), g_dxHandler->GetDeviceContext());
 
-    // call after initializing dx and gui otherwise you will crash
-    HandleLoadFromCommandLine(&cli);
-
     bool quit = false;
+    CThread(HandleLoadFromCommandLine, &cli, &quit).detach();
+    
     while (!quit)
     {
         MSG msg;

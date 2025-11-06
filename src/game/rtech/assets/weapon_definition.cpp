@@ -87,7 +87,7 @@ bool ExportWeaponDefinitionAsset(CAsset* const asset, const int setting)
     }
 
     exportPath.append(wepnPath.filename().string());
-    exportPath.replace_extension(".txt");
+    exportPath.replace_extension(".vdf");
 
     StreamIO out;
     if (!out.open(exportPath.string(), eStreamIOMode::Write))
